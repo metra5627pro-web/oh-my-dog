@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Oh My Dog - Arma tu pedido</title>
+
+  <style>
+    :root{
+      --green1:#e6f7ef;
+      --green2:#d1f0df;
+      --accent:#1a7a4d;
+      --gold:#f1c40f;
+      --card:#ffffff;
+      --muted:#5b6b63;
+      --text:#17201a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
+      background: linear-gradient(180deg,var(--green1),var(--green2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Header fijo */
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      padding:14px 12px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    header .logo{
+      width:120px;
+      height:auto;
+      display:block;
+      margin-bottom:8px;
+    }
+    header h1{
+      margin:0;
+      font-size:1.6rem;
+      letter-spacing:0.6px;
+      color:var(--accent);
+      font-weight:800;
+    }
+    header p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:0.95rem;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:22px auto;
+      padding:18px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:18px;
+    }
+    @media(max-width:960px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:16px;
+      box-shadow: 0 6px 20px rgba(22,40,32,0.06);
+    }
+
+    label{display:block;color:var(--muted);font-weight:600;margin-top:12px;font-size:0.95rem}
+    input[type=text], input[type=number]{width:100%;padding:10px;border-radius:8px;border:1px solid #e6efe8;background:#fff;color:var(--text);font-size:0.96rem}
+    .options{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .option{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fbfff9;border-radius:8px;border:1px solid rgba(26,122,77,0.07);cursor:pointer;font-weight:600}
+    .option input{width:16px;height:16px}
+
+    .btn{
+      display:inline-block;margin-top:14px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:none;font-weight:800;cursor:pointer;
+      box-shadow: 0 6px 16px rgba(26,122,77,0.18);
+    }
+    .btn:disabled{opacity:0.6;cursor:not-allowed}
+
+    .note{color:var(--muted);font-size:0.9rem;margin-top:8px}
+
+    /* Lista de pedidos */
+    #lista{margin-top:6px;display:grid;gap:12px;grid-auto-rows:min-content}
+    .pedido-card{
+      background:#fff;
+      border-radius:10px;
+      padding:12px;
+      border:1px solid rgba(0,0,0,0.04);
+      box-shadow: 0 6px 18px rgba(20,40,30,0.03);
+    }
+    .meta{color:var(--muted);font-size:0.9rem;margin-top:6px}
+
+    footer{text-align:center;color:var(--muted);margin-top:20px;padding:16px;font-size:0.9rem}
+  </style>
+</head>
+<body>
+
+  <header>
+    <!-- Pon tu logo en la misma carpeta con nombre logo.png -->
+    <img src="logo.png" alt="Oh My Dog logo" class="logo" onerror="this.style.display='none'"/>
+    <h1>Oh My Dog!</h1>
+    <p>Tú eliges, nosotros lo preparamos.</p>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- Formulario -->
+      <section class="card" aria-labelledby="titulo-form">
+        <h2 id="titulo-form" style="margin:0 0 6px;color:var(--accent)">Arma tu Oh My Dog</h2>
+        <div class="note">Selecciona toppings y salsas, escribe tu nombre y la cantidad. Al enviar, el pedido se guarda y se verá desde cualquier dispositivo.</div>
+
+        <label for="nombre">Nombre del pedido</label>
+        <input id="nombre" type="text" placeholder="Ej: Pedido de María" />
+
+        <label for="cantidad">Cantidad</label>
+        <input id="cantidad" type="number" min="1" value="1" />
+
+        <label>Toppings</label>
+        <div id="toppings" class="options" aria-label="Toppings">
+          <label class="option"><input type="checkbox" value="Queso"> Queso</label>
+          <label class="option"><input type="checkbox" value="Maíz tierno"> Maíz tierno</label>
+          <label class="option"><input type="checkbox" value="Tocineta"> Tocineta</label>
+          <label class="option"><input type="checkbox" value="Paparripio"> Paparripio</label>
+          <label class="option"><input type="checkbox" value="Huevo de codorniz"> Huevo de codorniz</label>
+        </div>
+
+        <label>Salsas</label>
+        <div id="salsas" class="options" aria-label="Salsas">
+          <label class="option"><input type="checkbox" value="Tomate"> Tomate</label>
+          <label class="option"><input type="checkbox" value="Rosada"> Rosada</label>
+          <label class="option"><input type="checkbox" value="Dulce maíz"> Dulce maíz</label>
+          <label class="option"><input type="checkbox" value="Piña"> Piña</label>
+        </div>
+
+        <button id="btnEnviar" class="btn">Enviar pedido</button>
+        <div id="estado" class="note" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Panel derecho: vista rápida de pedidos recientes -->
+      <aside class="card">
+        <h3 style="margin:0 0 6px;color:var(--accent)">Pedidos recientes</h3>
+        <div class="note">Los pedidos más recientes aparecen primero. Esta vista se actualiza sola.</div>
+        <div id="lista" aria-live="polite" style="margin-top:12px">
+          <div class="note">Cargando pedidos…</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© <span id="year"></span> Oh My Dog — Todos los derechos reservados</footer>
+  </main>
+
+  <!-- Firebase + lógica -->
+  <script type="module">
+    // Tu configuración de Firebase (proyecto: oh-my-dog-14415)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDO10XbVaSz3BOAbPRJZwB3AO4w6QPquOg",
+      authDomain: "oh-my-dog-14415.firebaseapp.com",
+      projectId: "oh-my-dog-14415",
+      storageBucket: "oh-my-dog-14415.firebasestorage.app",
+      messagingSenderId: "1004087533155",
+      appId: "1:1004087533155:web:c9efed9ea66973dede6256"
+    };
+
+    // Importar Firebase modular (CDN)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, serverTimestamp,
+      query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+    // Inicializar
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const pedidosCol = collection(db, "pedidos");
+
+    // DOM
+    const nombreEl = document.getElementById('nombre');
+    const cantidadEl = document.getElementById('cantidad');
+    const btnEnviar = document.getElementById('btnEnviar');
+    const estadoEl = document.getElementById('estado');
+    const listaEl = document.getElementById('lista');
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Helper: obtener valores checados
+    function getCheckedValues(containerId){
+      return Array.from(document.querySelectorAll('#'+containerId+' input[type=checkbox]'))
+        .filter(c => c.checked).map(c => c.value);
+    }
+
+    // Escapar texto (para inyección segura)
+    function esc(s){
+      if (!s) return '';
+      return String(s)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    // Enviar pedido
+    btnEnviar.addEventListener('click', async () => {
+      const nombre = nombreEl.value.trim();
+      const cantidad = parseInt(cantidadEl.value) || 1;
+      const toppings = getCheckedValues('toppings');
+      const salsas = getCheckedValues('salsas');
+
+      if (!nombre) { estadoEl.textContent = 'Por favor escribe el nombre del pedido.'; return; }
+      if (toppings.length === 0) { estadoEl.textContent = 'Por favor selecciona al menos un topping.'; return; }
+      if (salsas.length === 0) { estadoEl.textContent = 'Por favor selecciona al menos una salsa.'; return; }
+
+      btnEnviar.disabled = true;
+      estadoEl.textContent = 'Enviando pedido...';
+
+      try {
+        await addDoc(pedidosCol, {
+          nombre,
+          cantidad,
+          toppings,
+          salsas,
+          creadoEn: serverTimestamp()
+        });
+        estadoEl.textContent = 'Pedido enviado. Gracias.';
+        // limpiar formulario
+        nombreEl.value = '';
+        cantidadEl.value = 1;
+        document.querySelectorAll('#toppings input, #salsas input').forEach(i => i.checked = false);
+      } catch (err) {
+        console.error(err);
+        estadoEl.textContent = 'Error al enviar el pedido (revisa consola).';
+      } finally {
+        btnEnviar.disabled = false;
+        setTimeout(() => estadoEl.textContent = '', 2500);
+      }
+    });
+
+    // Mostrar pedidos en tiempo real (más nuevos arriba)
+    const q = query(pedidosCol, orderBy('creadoEn','desc'));
+    onSnapshot(q, (snapshot) => {
+      listaEl.innerHTML = '';
+      if (snapshot.empty) {
+        listaEl.innerHTML = '<div class="note">Aún no hay pedidos.</div>';
+        return;
+      }
+      snapshot.forEach(docSnap => {
+        const p = docSnap.data();
+        const fecha = (p.creadoEn && p.creadoEn.toDate) ? p.creadoEn.toDate().toLocaleString() : '';
+        const card = document.createElement('div');
+        card.className = 'pedido-card';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <strong style="font-size:1.03rem;color:var(--accent)">${esc(p.nombre||'—')}</strong>
+              <div class="meta">${esc(fecha)}</div>
+            </div>
+            <div style="font-weight:700;color:var(--muted)">x${esc(String(p.cantidad||1))}</div>
+          </div>
+          <div style="margin-top:8px"><strong>Toppings:</strong> ${esc((p.toppings||[]).join(', '))}</div>
+          <div style="margin-top:6px"><strong>Salsas:</strong> ${esc((p.salsas||[]).join(', '))}</div>
+        `;
+        listaEl.appendChild(card);
+      });
+    }, (err) => {
+      console.error('onSnapshot error', err);
+      listaEl.innerHTML = '<div class="note">Error cargando pedidos. Revisa la consola.</div>';
+    });
+
+  </script>
+</body>
+</html>
